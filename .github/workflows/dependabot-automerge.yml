@@ -1,0 +1,62 @@
+# Merges Dependabot pull requests after the full test suite (offline-tests + e2e) passes,
+# one pull request per run, and only while the latest validation of main is green.
+# Pull request code is never checked out or executed here: tools/dependabot-automerge.mjs
+# runs from main and decides from GitHub API metadata only.
+#
+# Deployment needs no extra step: Cloudflare Workers Builds deploys every push to main.
+# After a merge, "Daily tests" re-runs on main, waits for that commit's Worker build and
+# checks production (and opens an incident if anything fails).
+#
+# Optional secret HYPE_AUTOMERGE_TOKEN (fine-grained PAT for this repository only:
+# Contents, Pull requests and Workflows read/write) lets GitHub Actions updates merge too
+# and makes the merge trigger the normal push pipeline. Without it, GITHUB_TOKEN merges
+# npm updates and this workflow starts the validation run itself.
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: [Daily tests]
+    types: [completed]
+  schedule:
+    - cron: "30 5 * * *" # 08:30 TRT, after the 06:30/06:45 Dependabot runs and their tests
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-automerge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    # Stable repository ID keeps write access restricted to upstream after renames.
+    if: ${{ github.repository_id == '1289871978' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # start the post-merge validation run on main
+      checks: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26
+      - name: Merge one green Dependabot pull request
+        id: merge
+        run: node tools/dependabot-automerge.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.HYPE_AUTOMERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          HYPE_MERGE_TOKEN_IS_PAT: ${{ secrets.HYPE_AUTOMERGE_TOKEN != '' }}
+      # Merges made with GITHUB_TOKEN do not trigger push workflows, so start the
+      # validation of main (tests, Worker build wait, production check) explicitly.
+      - name: Validate merged main and its Cloudflare deployment
+        if: ${{ steps.merge.outputs.merged != '' && steps.merge.outputs.via-pat != 'true' }}
+        run: gh workflow run daily-test.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

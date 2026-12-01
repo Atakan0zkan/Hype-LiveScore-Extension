@@ -7,6 +7,12 @@ updates:
       cronjob: "30 6 * * *"
       timezone: Europe/Istanbul
     open-pull-requests-limit: 5
+    # Updates are merged automatically once tests pass, so a fresh release must age
+    # first (supply-chain protection). Security updates are not delayed.
+    cooldown:
+      semver-patch-days: 2
+      semver-minor-days: 3
+      semver-major-days: 7
     groups:
       dev-toolchain:
         patterns: ["*"]
@@ -23,6 +29,8 @@ updates:
       cronjob: "45 6 * * *"
       timezone: Europe/Istanbul
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 5
     groups:
       actions-compatible:
         patterns: ["*"]
