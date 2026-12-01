@@ -50,7 +50,8 @@ jobs:
 
   failure-report:
     needs: [offline-tests, e2e]
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.repository == 'Atakan0zkan/HypeScore' && github.ref == 'refs/heads/main' }}
+    # Stable repository ID keeps incident writes restricted to upstream after renames.
+    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.repository_id == '1289871978' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     concurrency:
@@ -74,7 +75,7 @@ jobs:
           HYPE_TEST_RESULTS: '{"offline":"${{ needs.offline-tests.result }}","e2e":"${{ needs.e2e.result }}"}'
 
   live-smoke:
-    if: ${{ github.event_name != 'pull_request' && github.repository == 'Atakan0zkan/HypeScore' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name != 'pull_request' && github.repository_id == '1289871978' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

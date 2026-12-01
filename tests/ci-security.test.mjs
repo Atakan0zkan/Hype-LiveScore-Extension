@@ -46,13 +46,12 @@ describe("daily validation and supply-chain guards", () => {
     const external = await read(".github/workflows/production-health.yml");
     const canonicalMain = "github.repository_id == '1289871978' && github.ref == 'refs/heads/main'";
     const jobCondition = (workflow, job) =>
-      workflow.match(new RegExp(`^  ${job}:\\r?\\n(?:    needs:[^\\r\\n]*\\r?\\n)?    if: \\$\\{\\{ (.+) \\}\\}$`, "m"))?.[1];
+      workflow.match(new RegExp(`^  ${job}:\\r?\\n(?:    (?:needs:|#)[^\\r\\n]*\\r?\\n)*    if: \\$\\{\\{ (.+) \\}\\}$`, "m"))?.[1];
 
     assert.equal(jobCondition(external, "monitor"), canonicalMain);
     assert.equal(jobCondition(daily, "live-smoke"), `github.event_name != 'pull_request' && ${canonicalMain}`);
     assert.equal(jobCondition(daily, "failure-report"),
       `always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && ${canonicalMain}`);
-    assert.match(external, /cron: "2-59\/15 \* \* \* \*"/);
   });
 
   it("deploys the tested public API limiter without changing scheduled health checks", async () => {

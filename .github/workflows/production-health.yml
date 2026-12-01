@@ -4,7 +4,7 @@ name: Production availability
 
 on:
   schedule:
-    - cron: "2-59/5 * * * *"
+    - cron: "2-59/15 * * * *" # Minutes 02, 17, 32 and 47; off the top of the hour.
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   monitor:
-    if: ${{ github.repository == 'Atakan0zkan/HypeScore' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.repository_id == '1289871978' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

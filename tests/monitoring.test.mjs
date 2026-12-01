@@ -323,11 +323,10 @@ describe("production monitoring workflow guards", () => {
     const daily = await read(".github/workflows/daily-test.yml");
     const config = JSON.parse(await read("wrangler.jsonc"));
     assert.deepEqual(config.triggers.crons, ["*/5 * * * *"]);
-    assert.match(workflow, /2-59\/5 \* \* \* \*/);
+    assert.match(workflow, /cron: "2-59\/15 \* \* \* \*"/);
     for (const text of [workflow, daily]) {
       assert.match(text, /group: production-availability/);
       assert.match(text, /issues: write/);
-      assert.match(text, /github.repository == 'Atakan0zkan\/HypeScore'/);
       assert.ok(!text.includes("contents: write"));
       assert.ok(!text.includes("pull-requests: write"));
       assert.ok(!text.includes("gh pr merge"));
@@ -336,7 +335,7 @@ describe("production monitoring workflow guards", () => {
     assert.ok(!live.includes("continue-on-error"));
     assert.match(live, /wait-for-worker-build/);
     assert.match(live, /production-monitor.mjs --manage-incidents --verify-coverage/);
-    assert.ok(!workflow.includes("--verify-coverage"),"the five-minute probe stays lightweight");
+    assert.ok(!workflow.includes("--verify-coverage"),"the frequent external probe stays lightweight");
     assert.ok(!workflow.includes("pull_request"));
   });
 });
