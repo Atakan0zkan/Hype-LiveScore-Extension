@@ -106,6 +106,19 @@ describe("Dependabot auto-merge", () => {
     }
   });
 
+  it("leaves semver-major updates to the weekly Claude review", async () => {
+    const message = "chore(deps): bump happy-dom from 21.0.4 to 22.0.0\n\n---\nupdated-dependencies:\n" +
+      "- dependency-name: happy-dom\n  dependency-version: 22.0.0\n  dependency-type: direct:development\n" +
+      "  update-type: version-update:semver-major\n...\n";
+    const gh = fakeGitHub({ commits: [{ author: { login: DEPENDABOT }, commit: { message } }] });
+    const result = await runAutomerge({ gh, log: quiet });
+    assert.equal(result.merged, null);
+    assert.match(result.skipped[0].reason, /semver-major/);
+    const minor = fakeGitHub({ commits: [{ author: { login: DEPENDABOT },
+      commit: { message: message.replace("semver-major", "semver-minor") } }] });
+    assert.equal((await runAutomerge({ gh: minor, log: quiet })).merged.number, 14);
+  });
+
   it("merges a branch behind main only when main did not touch the same files", async () => {
     const unrelated = fakeGitHub({ comparison: { ahead_by: 2, files: [{ filename: "README.md" }] } });
     assert.equal((await runAutomerge({ gh: unrelated, log: quiet })).merged.number, 14);
