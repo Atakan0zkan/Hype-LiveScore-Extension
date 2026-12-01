@@ -69,7 +69,7 @@ export function evaluateFiles(files, { canMergeWorkflows }) {
     if (PACKAGE_FILES.has(filename)) continue;
     if (WORKFLOW_FILE.test(filename)) {
       if (canMergeWorkflows) continue;
-      return { ok: false, reason: `${filename} needs the HYPE_AUTOMERGE_TOKEN secret (GITHUB_TOKEN cannot merge workflow changes)` };
+      return { ok: false, reason: `${filename} needs the DEPENDABOT_MERGE_TOKEN secret (GITHUB_TOKEN cannot merge workflow changes)` };
     }
     return { ok: false, reason: `unexpected file ${filename}` };
   }

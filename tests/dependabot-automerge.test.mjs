@@ -61,7 +61,7 @@ describe("Dependabot auto-merge", () => {
   it("accepts only dependency files, and workflow files only with the dedicated token", () => {
     assert.equal(evaluateFiles([{ filename: "package-lock.json" }], { canMergeWorkflows: false }).ok, true);
     const workflow = [{ filename: ".github/workflows/daily-test.yml" }];
-    assert.match(evaluateFiles(workflow, { canMergeWorkflows: false }).reason, /HYPE_AUTOMERGE_TOKEN/);
+    assert.match(evaluateFiles(workflow, { canMergeWorkflows: false }).reason, /DEPENDABOT_MERGE_TOKEN/);
     assert.equal(evaluateFiles(workflow, { canMergeWorkflows: true }).ok, true);
     assert.equal(evaluateFiles([{ filename: "worker/index.js" }], { canMergeWorkflows: true }).ok, false);
     assert.equal(evaluateFiles([], { canMergeWorkflows: true }).ok, false);
