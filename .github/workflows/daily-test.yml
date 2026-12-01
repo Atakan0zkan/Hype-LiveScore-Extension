@@ -92,8 +92,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
+      # workflow_dispatch also covers the validation started after a Dependabot auto-merge.
       - name: Wait for this commit's Cloudflare deployment
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
         run: node tools/wait-for-worker-build.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
