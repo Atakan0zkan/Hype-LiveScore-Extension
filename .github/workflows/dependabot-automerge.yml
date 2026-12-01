@@ -1,5 +1,6 @@
-# Merges Dependabot pull requests after the full test suite (offline-tests + e2e) passes,
-# one pull request per run, and only while the latest validation of main is green.
+# Merges minor/patch Dependabot pull requests after the full test suite (offline-tests +
+# e2e) passes, one pull request per run, and only while the latest validation of main is
+# green. Semver-major and failing updates are left to the weekly Claude routine (Tuesday).
 # Pull request code is never checked out or executed here: tools/dependabot-automerge.mjs
 # runs from main and decides from GitHub API metadata only.
 #

@@ -14,6 +14,7 @@ const WORKFLOW_FILE = /^\.github\/workflows\/[A-Za-z0-9_.-]+\.ya?ml$/;
 const FAILED = new Set(["failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"]);
 const REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
 const REBASE_MARKER = "hype-automerge-rebase";
+const MAJOR_UPDATE = /^\s*update-type:\s*version-update:semver-major\s*$/m;
 
 export function createGitHub({ repository, token, fetchImpl = globalThis.fetch }) {
   if (!token || !REPOSITORY.test(repository || "")) throw new Error("Invalid auto-merge configuration");
@@ -100,6 +101,10 @@ export async function evaluatePullRequest(gh, pr, { canMergeWorkflows, canReques
   const commits = await gh.list(`/pulls/${pr.number}/commits`);
   if (!commits.length || commits.some(commit => commit.author?.login !== DEPENDABOT)) {
     return { ok: false, reason: "contains commits not authored by Dependabot" };
+  }
+  // Dependabot records the semver level in each commit's metadata block.
+  if (commits.some(commit => MAJOR_UPDATE.test(commit.commit?.message || ""))) {
+    return { ok: false, reason: "semver-major update: left for the weekly Claude review" };
   }
   const files = await gh.list(`/pulls/${pr.number}/files`);
   const fileCheck = evaluateFiles(files, { canMergeWorkflows });

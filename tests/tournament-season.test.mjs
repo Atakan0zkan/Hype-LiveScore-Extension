@@ -236,12 +236,12 @@ describe("popup future-tournament safeguards", () => {
 });
 
 describe("dependency maintenance automation", () => {
-  it("checks both ecosystems daily and tests PRs with read-only permissions", async () => {
+  it("checks both ecosystems weekly and tests PRs with read-only permissions", async () => {
     const dependabot = await readFile(new URL("../.github/dependabot.yml", import.meta.url), "utf8");
     const workflow = await readFile(new URL("../.github/workflows/daily-test.yml", import.meta.url), "utf8");
     assert.match(dependabot, /package-ecosystem: npm/);
     assert.match(dependabot, /package-ecosystem: github-actions/);
-    assert.equal((dependabot.match(/interval: cron/g) || []).length, 2);
+    assert.equal((dependabot.match(/interval: weekly\s+day: monday/g) || []).length, 2);
     assert.equal((dependabot.match(/timezone: Europe\/Istanbul/g) || []).length, 2);
     assert.match(dependabot, /applies-to: security-updates/);
     assert.match(workflow, /pull_request:/);

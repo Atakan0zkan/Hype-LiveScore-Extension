@@ -1,10 +1,14 @@
+# Weekly cycle shared by all projects: Dependabot scans on Monday 06:00, green
+# minor/patch PRs are merged by dependabot-automerge.yml, and the weekly Claude
+# routine (Tuesday 10:00) reviews majors, failing PRs and GitHub Actions updates.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: cron
-      cronjob: "30 6 * * *"
+      interval: weekly
+      day: monday
+      time: "06:00"
       timezone: Europe/Istanbul
     open-pull-requests-limit: 5
     # Updates are merged automatically once tests pass, so a fresh release must age
@@ -25,8 +29,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: cron
-      cronjob: "45 6 * * *"
+      interval: weekly
+      day: monday
+      time: "06:00"
       timezone: Europe/Istanbul
     open-pull-requests-limit: 5
     cooldown:
