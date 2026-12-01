@@ -8,7 +8,7 @@
 # After a merge, "Daily tests" re-runs on main, waits for that commit's Worker build and
 # checks production (and opens an incident if anything fails).
 #
-# Optional secret HYPE_AUTOMERGE_TOKEN (fine-grained PAT for this repository only:
+# Optional secret DEPENDABOT_MERGE_TOKEN (fine-grained PAT shared by the dependency-automation repositories:
 # Contents, Pull requests and Workflows read/write) lets GitHub Actions updates merge too
 # and makes the merge trigger the normal push pipeline. Without it, GITHUB_TOKEN merges
 # npm updates and this workflow starts the validation run itself.
@@ -52,8 +52,8 @@ jobs:
         id: merge
         run: node tools/dependabot-automerge.mjs
         env:
-          GITHUB_TOKEN: ${{ secrets.HYPE_AUTOMERGE_TOKEN || secrets.GITHUB_TOKEN }}
-          HYPE_MERGE_TOKEN_IS_PAT: ${{ secrets.HYPE_AUTOMERGE_TOKEN != '' }}
+          GITHUB_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          HYPE_MERGE_TOKEN_IS_PAT: ${{ secrets.DEPENDABOT_MERGE_TOKEN != '' }}
       # Merges made with GITHUB_TOKEN do not trigger push workflows, so start the
       # validation of main (tests, Worker build wait, production check) explicitly.
       - name: Validate merged main and its Cloudflare deployment
