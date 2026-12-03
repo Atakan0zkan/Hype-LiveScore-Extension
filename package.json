@@ -24,11 +24,12 @@
     "analytics:test": "node tools/analytics-dashboard-test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "happy-dom": "^21.0.4",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.170.0"
   },
   "overrides": {
-    "undici@>=7.0.0 <7.30.1": "^7.30.1"
+    "undici@>=7.0.0 <7.30.1": "^7.30.1",
+    "ws@>=8.0.0 <8.23.1": "^8.23.1"
   }
 }
