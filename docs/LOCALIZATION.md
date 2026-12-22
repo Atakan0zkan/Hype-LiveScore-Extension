@@ -1,7 +1,7 @@
 # Localization
 
 The shipped `extension/_locales/en/messages.json` is the English reference.
-The 55 locale packs contain 107 shared messages. Eleven languages also have
+The 55 locale packs contain 113 shared messages. Eleven languages also have
 48 language-specific match-count forms in total. All strings are bundled;
 no translation service is contacted at runtime.
 

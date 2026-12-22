@@ -1,8 +1,7 @@
 # Release validation
 
 This project uses deterministic daily checks plus an owner-reviewed release
-gate. ECC skills are local development guidance, not autonomous deployment
-jobs. Passing tests reduces risk; it is not a security or uptime guarantee.
+gate. Passing tests reduces risk; it is not a security or uptime guarantee.
 
 ## Automated daily / push / pull-request checks
 
@@ -15,12 +14,13 @@ jobs. Passing tests reduces risk; it is not a security or uptime guarantee.
   lines, 80% branches and 85% functions. VM/eval and real-browser coverage are
   different; this is not a claim about unmeasured files or every possible path.
 - Worker build/config validation with Wrangler `deploy --dry-run`.
-- Headed Chromium extension E2E under xvfb, with an HTML report and failed-test
+- Headless Chromium extension E2E, with an HTML report and failed-test
   screenshot/trace artifacts retained for seven days. Fixtures are synthetic;
   production credentials and user browsing profiles must not be recorded.
 
 The public production probe is separate: it checks real API availability and
-does not load-test the service. The five-minute monitor remains in place.
+does not load-test the service. Cloudflare's five-minute cron and the external
+15-minute GitHub check remain in place.
 
 ## Before every version
 
@@ -82,7 +82,7 @@ does not load-test the service. The five-minute monitor remains in place.
 | Cold/offline/429/502, bounded snapshots, expiry, coalescing, lazy cache and request budget | Worker/DOM/timer tests plus native cold-error and concurrency scenarios |
 | MV3/CSP, minimal permissions, injection, URL/redirect guards, rate limiting and analytics boundaries | Static/package guards, local HTTP security regressions and real-browser CSP test; not penetration testing |
 | Resource size, speed and DOM stability | Extension <=4 MiB; each file <=256 KiB; Worker <=256 KiB raw/64 KiB gzip; 930-match redraw median <300ms/p95 <1000ms, league render <750ms and stable DOM over 20 redraws |
-| Deployed data and latency | 31 current provider league/event comparisons; real popup settings/standings/available detail/World Cup 2030; three measured warm responses <3000ms on this runner/network |
+| Deployed data and latency | 32 current provider league/event comparisons; real popup settings/standings/available detail/World Cup 2030; three measured warm responses <3000ms on this runner/network |
 
 The release gate refuses zero/insufficient test counts, skipped/todo tests,
 flaky browser results, stale/missing browser evidence or a candidate changed
@@ -100,14 +100,8 @@ Cloudflare API calls and Git-linked Cloudflare builds bypass that hook. Changing
 remote deployment wiring requires a separate owner-approved operation. No test
 command grants permission to deploy, push, merge, alter accounts or publish.
 
-## ECC workflows
-
-- `verification-loop`: organize the applicable gates and a factual PASS/FAIL report.
-- `e2e-testing`: keep stable fixtures, semantic selectors and useful artifacts.
-- `production-audit`: review deployment, dependency and operational evidence.
-- `security-review`: verify trust boundaries, secrets, input and output handling.
-- `tdd-workflow`: reproduce first, fix minimally, prove GREEN, retain evidence.
+## Human review
 
 Human code/translation/UI judgment, account-security review, live regional
 observations and the final store-package review cannot be replaced by a daily
-green badge. Keep these gates in the project memory and revisit them each release.
+green badge. Revisit these gates each release.
