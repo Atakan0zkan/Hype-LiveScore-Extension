@@ -22,7 +22,7 @@ export function isPrivateProjectPath(file) {
   file = file.replaceAll("\\", "/");
   if (file === ".env.example") return false;
   return /^(?:\.ecc|\.codex|\.agents|memory-bank|dist|node_modules|test-results|playwright-report|coverage)(?:\/|$)/.test(file) ||
-    /(?:^|\/)(?:AGENTS\.md|\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/.test(file) || /\.zip$/i.test(file);
+    /(?:^|\/)(?:AGENTS\.md|NOTES\.md|\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/.test(file) || /\.zip$/i.test(file);
 }
 export function findMutableActions(content, file) {
   return [...content.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)]

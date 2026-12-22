@@ -35,7 +35,7 @@ playwright-report/
 
 # Project-local private/release helpers
 memory-bank/
-ANALYTICS.md
+NOTES.md
 package-extension-store.bat
 crop.ps1
 store-assets/
